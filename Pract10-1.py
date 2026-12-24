@@ -1,18 +1,27 @@
-def filterr(filename: str) -> None:
+def numb(filename):
+    # Чтение чисел из файла
+    numbers = []
     try:
-        # Открываем файл на чтение
         with open(filename, "r", encoding="utf-8") as file:
-            # Проходим по каждой строке в файле
-            for line_num, line in enumerate(file, 1):
-                # Ищем строку с ошибкой
-                if "ERROR" in line:
-                    # Выводим номер строки и саму ошибку
-                    print(f"Строка {line_num}: {line.strip()}")
-    # Срабатывает если нет такого файлика
+            for line in file:
+                try:
+                    num = float(line.strip())
+                    numbers.append(num)
+                except ValueError:
+                    print(f"Ошибочное значение: {line.strip()}")
     except FileNotFoundError:
-        print(f"Файл {filename} не найден!")
+        return {"error": "Файл не найден"}
+    if not numbers:
+        return {"error": "Нет чисел"}
+    # Вычисления
+    return {
+        "Сумма": sum(numbers),
+        "Среднее": sum(numbers) / len(numbers),
+        "Максимальное": max(numbers),
+        "Минимальное": min(numbers),
+    }
 
 
-# Пример использования функции
-n = input("Введите название файла: ")
-print(filterr(n))
+# Ввод имени файла и вывод результата
+file = input("Введите файл: ")
+print(numb(file))

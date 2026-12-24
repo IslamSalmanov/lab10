@@ -1,32 +1,30 @@
 #include <iostream>
 #include <fstream>
-#include <string>
+#include <vector>
+#include <numeric>
+#include <algorithm>
 using namespace std;
-
-//Поиск строк с ошибками в файле
-void filterr(const string& filename){
-    ifstream file(filename);
-    if(!file.is_open()){
-        cout << "Файл " << filename << " не найден!\n";
-        return;
-    }
-    string line;
-    int linenum=0;
-    //Чтение файла и фильтрация
-    while(getline(file, line)){
-        ++linenum;
-        if(line.find("ERROR") != string::npos){
-            cout << "Строка " << linenum << ": " << line << "\n";
-        }
-    }
-}
 
 int main(){
     //Ввод имени файла
-    string filename;
+    string name;
     cout << "Введите имя файла: ";
-    getline(cin, filename);
-    //Вызов фильтрации
-    filterr(filename);
+    getline(cin, name);
+    ifstream file(name);
+    //Чтение чисел из файла
+    vector<double>numbers;
+    double num;
+    while(file >> num){
+        numbers.push_back(num);
+    }
+    if(numbers.empty()) return 1;
+    //Вычисления
+    double s=accumulate(numbers.begin(), numbers.end(), 0.0);
+    double sr=s/numbers.size();
+    double max=*max_element(numbers.begin(), numbers.end());
+    //Вывод результатов
+    cout << "Сумма: " << s << "\n";
+    cout << "Среднее: " << sr << "\n";
+    cout << "Максимальное: " << max << "\n";
     return 0;
 }
