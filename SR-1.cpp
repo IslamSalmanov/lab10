@@ -1,36 +1,38 @@
 #include <iostream>
 #include <fstream>
+#include <sstream>
+#include <string>
 #include <vector>
+#include <map>
 #include <numeric>
-#include <cstdlib>
-#include <ctime>
 using namespace std;
 
 int main(){
-    srand(time(0));
-    //Создание файла со случайными числами
-    ofstream out("numbers.txt");
-    for(int i=0; i<10; ++i){
-        out << rand() % 100 + 1 << "\n";
+    ifstream file("grades.csv");
+    if(!file.is_open()){
+        cout << "Файл не найден!\n";
+        return 1;
     }
-    out.close();
-
-    //Чтение чисел из файла
-    ifstream in("numbers.txt");
-    vector<double>numbers;
-    double num;
-    while(in >> num){
-        numbers.push_back(num);
+    //Чтение CSV и группировка оценок по ФИО
+    map<string, vector<double>>grades;
+    string line;
+    while(getline(file, line)){
+        stringstream ss(line);
+        string name, subject, gradeStr;
+        if(getline(ss, name, ',') && getline(ss, subject, ',') && getline(ss, gradeStr, ',')){
+            try{
+                double grade = stod(gradeStr);
+                grades[name].push_back(grade);
+            }catch(...){
+                continue;
+            }
+        }
     }
-    in.close();
-    if(numbers.empty()) return 1;
-
-    //Вычисления и запись результата
-    double s=accumulate(numbers.begin(), numbers.end(), 0.0);
-    double sr=s/numbers.size();
-    ofstream res("result.txt");
-    res << "Сумма: " << s << "\n";
-    res << "Среднее: " << sr << "\n";
-    cout << "Результат записан в result.txt\n";
+    //Вывод среднего балла для каждого студента
+    for(const auto& [name, vals]: grades){
+        double s=accumulate(vals.begin(), vals.end(), 0.0);
+        double sr=s/vals.size();
+        cout << name << ": " << sr << "\n";
+    }
     return 0;
 }

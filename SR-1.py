@@ -1,20 +1,28 @@
-import random
+import csv
 
-# Создание файла со случайными числами
-with open("numbers.txt", "w", encoding="utf-8") as f:
-    for _ in range(10):
-        f.write(str(random.randint(1, 100)) + "\n")
+# Словарь для хранения оценок каждого студента
+grades = {}
+try:
+    with open("grades.csv", "r", encoding="utf-8") as f:
+        reader = csv.reader(f)
+        # Перебор каждой строки в файле
+        for row in reader:
+            # Если в строке меньше 3 элементов, пропускает её
+            if len(row) < 3:
+                continue
+            # Берет только ФИО
+            name = row[0].strip()
+            try:
+                # Берет оценку и переводит в веществнное число
+                grade = float(row[2].strip())
+                # Добавляет имя с его баллами
+                grades.setdefault(name, []).append(grade)
+            except ValueError:
+                continue
+except FileNotFoundError:
+    print("Файл не найден")
 
-# Чтение чисел из файла
-numbers = []
-with open("numbers.txt", "r", encoding="utf-8") as f:
-    for line in f:
-        numbers.append(float(line.strip()))
-
-# Вычисления и запись результата
-s = sum(numbers)
-sr = s / len(numbers)
-with open("result.txt", "w", encoding="utf-8") as f:
-    f.write(f"Сумма: {s}\n")
-    f.write(f"Среднее: {sr}\n")
-print("Результат записан в result.txt")
+# Вывод среднего балла для каждого студента
+for name, vals in grades.items():
+    sr = sum(vals) / len(vals)
+    print(f"{name}: {sr:.2f}")
