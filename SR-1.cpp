@@ -1,38 +1,33 @@
 #include <iostream>
 #include <fstream>
-#include <sstream>
 #include <string>
-#include <vector>
-#include <map>
-#include <numeric>
 using namespace std;
 
 int main(){
-    ifstream file("grades.csv");
-    if(!file.is_open()){
-        cout << "Файл не найден!\n";
+    //Запрос у пользователя имя исходного лог-файла
+    string inName;
+    cout << "Введите имя лог-файла: ";
+    getline(cin, inName);
+    //Открывает исходный лог-файл для чтения
+    ifstream fin(inName);
+    //Проверка, удалось ли открыть файл
+    if(!fin.is_open()){
+        cout << "Файл " << inName << " не найден!\n";
         return 1;
     }
-    //Чтение CSV и группировка оценок по ФИО
-    map<string, vector<double>>grades;
+    //Задаёт имя нового файла для записи ошибок и открывает его на запись
+    string outName = "errors.txt";
+    ofstream fout(outName);
     string line;
-    while(getline(file, line)){
-        stringstream ss(line);
-        string name, subject, gradeStr;
-        if(getline(ss, name, ',') && getline(ss, subject, ',') && getline(ss, gradeStr, ',')){
-            try{
-                double grade = stod(gradeStr);
-                grades[name].push_back(grade);
-            }catch(...){
-                continue;
-            }
+    //Читает исходный файл построчно до конца файла
+    while(getline(fin, line)){
+        //Ищет подстроку "ERROR" в текущей строке
+        if(line.find("ERROR") != string::npos){
+            //Записывает найденную строку в файл errors.txt и добавляет перенос строки
+            fout << line << "\n";
         }
     }
-    //Вывод среднего балла для каждого студента
-    for(const auto& [name, vals]: grades){
-        double s=accumulate(vals.begin(), vals.end(), 0.0);
-        double sr=s/vals.size();
-        cout << name << ": " << sr << "\n";
-    }
+    //Выводит сообщение о завершении работы
+    cout << "Ошибки записаны в " << outName << "\n";
     return 0;
 }
