@@ -1,21 +1,20 @@
-def read_notes(filename):
-    # Чтение и вывод всех записей
-    try:
-        with open(filename, "r", encoding="utf-8") as file:
-            print("\n--- Содержимое файла ---")
-            print(file.read())
-    except FileNotFoundError:
-        print("Файл не найден")
+import random
 
+# Создание файла со случайными числами
+with open("numbers.txt", "w", encoding="utf-8") as f:
+    for _ in range(10):
+        f.write(str(random.randint(1, 100)) + "\n")
 
-# Запись строк в режиме добавления 'a'
-filename = "notes.txt"
-with open(filename, "a", encoding="utf-8") as file:
-    while True:
-        line = input("Введите строку (пустая — выход): ")
-        if not line:
-            break
-        file.write(line + "\n")
+# Чтение чисел из файла
+numbers = []
+with open("numbers.txt", "r", encoding="utf-8") as f:
+    for line in f:
+        numbers.append(float(line.strip()))
 
-# Вывод всех записей
-read_notes(filename)
+# Вычисления и запись результата
+s = sum(numbers)
+sr = s / len(numbers)
+with open("result.txt", "w", encoding="utf-8") as f:
+    f.write(f"Сумма: {s}\n")
+    f.write(f"Среднее: {sr}\n")
+print("Результат записан в result.txt")
